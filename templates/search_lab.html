@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Search Laboratory | AlgorBiblio{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4 g-3">
+    <div class="col-md-7">
+        <h2 class="fw-bold mb-1 d-flex align-items-center">
+            <i class="bi bi-search text-cyan me-2"></i> Searching Algorithm Laboratory
+        </h2>
+        <p class="text-secondary mb-0 small">
+            Compare <strong>Linear Search</strong> vs <strong>Binary Search</strong> with step-by-step visual dissection, discarded interval visualization, and comparison count tracking.
+        </p>
+    </div>
+    <div class="col-md-5 text-md-end">
+        <span class="badge bg-secondary font-mono px-3 py-2" style="background: rgba(99,102,241,0.2) !important; border: 1px solid var(--border-accent);">
+            <i class="bi bi-cpu-fill text-cyan me-1"></i> Empirical Runtime & Comparisons
+        </span>
+    </div>
+</div>
+
+<!-- Search Controls Card -->
+<div class="glass-card p-4 mb-4">
+    <div class="row g-3 align-items-end">
+        <!-- Algorithm Selection -->
+        <div class="col-md-3">
+            <label class="form-label text-white small fw-semibold">Algorithm Selection</label>
+            <select id="search-algorithm" class="form-select bg-dark text-white border-secondary">
+                <option value="binary" selected>Binary Search (O(log n))</option>
+                <option value="linear">Linear Search (O(n))</option>
+                <option value="compare">Compare Both Simultaneously</option>
+            </select>
+        </div>
+
+        <!-- Search Field -->
+        <div class="col-md-2">
+            <label class="form-label text-white small fw-semibold">Search By Field</label>
+            <select id="search-field" class="form-select bg-dark text-white border-secondary">
+                <option value="book_id" selected>Book ID (Integer)</option>
+                <option value="title">Title (String)</option>
+                <option value="author">Author (String)</option>
+            </select>
+        </div>
+
+        <!-- Target Input -->
+        <div class="col-md-4">
+            <label class="form-label text-white small fw-semibold">Target Search Value</label>
+            <div class="input-group">
+                <input type="text" id="search-target" class="form-control bg-dark text-white border-secondary" placeholder="Enter target (e.g. 108 or 'Deep Learning')" value="108">
+                <button type="button" id="btn-pick-random" class="btn btn-outline-secondary" title="Pick Random Existing Value">
+                    <i class="bi bi-shuffle"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="col-md-3 d-flex gap-2">
+            <button id="btn-run-search" class="btn btn-primary-gradient flex-grow-1">
+                <i class="bi bi-play-fill me-1"></i> Run Search
+            </button>
+            <button id="btn-reset-search" class="btn btn-glass">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- DAA Pedagogical Notice -->
+    <div id="binary-prereq-note" class="alert alert-dark mt-3 mb-0 py-2 small border-0 font-mono" style="background: rgba(0,0,0,0.35); border-left: 3px solid var(--cyan) !important;">
+        <i class="bi bi-info-circle-fill text-cyan me-1"></i>
+        <strong>DAA Requirement:</strong> Binary Search mathematically requires monotonic ordering by the target search key. The laboratory automatically sorts and shows the normalized indexed array prior to binary interval division.
+    </div>
+</div>
+
+<!-- Playback Animation Control Bar -->
+<div class="glass-card p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-2">
+        <span class="text-white small fw-semibold"><i class="bi bi-film text-warning me-1"></i> Step Animation:</span>
+        <button id="btn-anim-play" class="btn btn-glass btn-sm" disabled><i class="bi bi-play-fill"></i> Play</button>
+        <button id="btn-anim-pause" class="btn btn-glass btn-sm" disabled><i class="bi bi-pause-fill"></i> Pause</button>
+        <button id="btn-anim-step" class="btn btn-glass btn-sm" disabled><i class="bi bi-skip-forward-fill"></i> Step Next</button>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+            <span class="text-muted small">Speed:</span>
+            <input type="range" id="anim-speed" class="form-range" min="200" max="1500" step="100" value="700" style="width: 120px;">
+        </div>
+        <span id="step-counter-badge" class="badge bg-secondary font-mono">Step: 0 / 0</span>
+    </div>
+</div>
+
+<!-- Metrics & Result Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="glass-card p-3 text-center">
+            <div class="text-muted small text-uppercase fw-bold">Comparisons Made</div>
+            <div class="display-6 fw-bold text-white font-mono" id="metric-comparisons">0</div>
+            <div class="small text-secondary" id="metric-comparisons-sub">Sequential / Interval checks</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card p-3 text-center">
+            <div class="text-muted small text-uppercase fw-bold">Execution Time</div>
+            <div class="display-6 fw-bold text-cyan font-mono" id="metric-time">0.00 <span class="fs-6">μs</span></div>
+            <div class="small text-secondary">High-res Python perf timer</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card p-3 text-center">
+            <div class="text-muted small text-uppercase fw-bold">Outcome Status</div>
+            <div class="display-6 fw-bold font-mono" id="metric-status">—</div>
+            <div class="small text-secondary" id="metric-status-sub">Ready to search</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card p-3 text-center">
+            <div class="text-muted small text-uppercase fw-bold">Records Matched</div>
+            <div class="display-6 fw-bold text-white font-mono" id="metric-matches">0</div>
+            <div class="small text-secondary" id="metric-matches-sub">Duplicate handling enabled</div>
+        </div>
+    </div>
+</div>
+
+<!-- Visual Dissection Area -->
+<div class="glass-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">
+            <i class="bi bi-eye-fill text-cyan me-2"></i> Dataset Visualizer & Search Range
+        </h5>
+        <div class="d-flex gap-2 small">
+            <span class="d-flex align-items-center gap-1 text-muted"><span class="badge bg-warning p-1"></span> Current Probe / Mid</span>
+            <span class="d-flex align-items-center gap-1 text-muted"><span class="badge bg-success p-1"></span> Matched</span>
+            <span class="d-flex align-items-center gap-1 text-muted"><span class="badge bg-secondary p-1"></span> Discarded Range</span>
+        </div>
+    </div>
+
+    <!-- Active Step Explanation Banner -->
+    <div id="step-explanation-box" class="p-3 rounded mb-3 font-mono small text-info" style="background: rgba(0, 0, 0, 0.4); border-left: 3px solid var(--primary-light); min-height: 48px;">
+        Click <strong>"Run Search"</strong> to begin algorithm execution and step-by-step visual trace.
+    </div>
+
+    <!-- Scrollable Item Nodes -->
+    <div class="visualizer-container">
+        <div class="search-items-row" id="search-nodes-container">
+            <!-- Dynamically populated nodes -->
+        </div>
+    </div>
+</div>
+
+<!-- Matched Book Details & Step Log Table -->
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold mb-3 d-flex align-items-center">
+                <i class="bi bi-card-heading text-indigo me-2"></i> Matched Record Details
+            </h5>
+            <div id="matched-book-container">
+                <div class="text-muted text-center py-4">
+                    <i class="bi bi-journal-x fs-1 opacity-50 d-block mb-2"></i>
+                    No search executed yet. Matched record metadata will appear here.
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold mb-3 d-flex align-items-center">
+                <i class="bi bi-list-check text-cyan me-2"></i> Inspection Trace Log
+            </h5>
+            <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                <table class="table-custom" id="trace-table">
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>Inspected Value / Index</th>
+                            <th>Action / Relation</th>
+                            <th>Eliminated Range</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trace-table-body">
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-3">Trace logs will be recorded during search.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/search.js') }}"></script>
+{% endblock %}

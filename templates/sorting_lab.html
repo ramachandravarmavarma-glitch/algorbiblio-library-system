@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Sorting Laboratory | AlgorBiblio{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4 g-3">
+    <div class="col-md-7">
+        <h2 class="fw-bold mb-1 d-flex align-items-center">
+            <i class="bi bi-arrow-down-up text-cyan me-2"></i> Sorting Algorithm Laboratory
+        </h2>
+        <p class="text-secondary mb-0 small">
+            Visualize the mechanical inner workings of 5 sorting algorithms in real time with comparison highlighting, swap metrics, and step-by-step playback.
+        </p>
+    </div>
+    <div class="col-md-5 text-md-end">
+        <span class="badge bg-secondary font-mono px-3 py-2" style="background: rgba(99,102,241,0.2) !important; border: 1px solid var(--border-accent);">
+            <i class="bi bi-shield-check text-cyan me-1"></i> Real Custom Algorithms (No sorted() shortcuts)
+        </span>
+    </div>
+</div>
+
+<!-- Sorting Controls Card -->
+<div class="glass-card p-4 mb-4">
+    <div class="row g-3 align-items-end">
+        <!-- Algorithm Selection -->
+        <div class="col-md-3">
+            <label class="form-label text-white small fw-semibold">Sorting Algorithm</label>
+            <select id="sort-algorithm" class="form-select bg-dark text-white border-secondary">
+                <option value="bubble">Bubble Sort (Optimized early exit)</option>
+                <option value="selection">Selection Sort</option>
+                <option value="insertion">Insertion Sort</option>
+                <option value="merge">Merge Sort (Divide & Conquer)</option>
+                <option value="quick" selected>Quick Sort (Median-of-three)</option>
+            </select>
+        </div>
+
+        <!-- Sort Key Field -->
+        <div class="col-md-3">
+            <label class="form-label text-white small fw-semibold">Sort By Attribute</label>
+            <select id="sort-field" class="form-select bg-dark text-white border-secondary">
+                <option value="book_id" selected>Book ID (Numeric)</option>
+                <option value="title">Book Title (Alphabetical)</option>
+                <option value="author">Author Name (Alphabetical)</option>
+                <option value="year">Publication Year (Chronological)</option>
+            </select>
+        </div>
+
+        <!-- Order Direction -->
+        <div class="col-md-2">
+            <label class="form-label text-white small fw-semibold">Order Direction</label>
+            <select id="sort-order" class="form-select bg-dark text-white border-secondary">
+                <option value="asc" selected>Ascending (Low → High)</option>
+                <option value="desc">Descending (High → Low)</option>
+            </select>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="col-md-4 d-flex gap-2">
+            <button id="btn-run-sort" class="btn btn-primary-gradient flex-grow-1">
+                <i class="bi bi-play-fill me-1"></i> Execute Sort
+            </button>
+            <button id="btn-shuffle-sort" class="btn btn-glass" title="Shuffle Dataset">
+                <i class="bi bi-shuffle"></i> Shuffle
+            </button>
+            <button id="btn-reset-sort" class="btn btn-glass" title="Reset to Original">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Animation Playback Controls -->
+<div class="glass-card p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-2">
+        <span class="text-white small fw-semibold"><i class="bi bi-film text-warning me-1"></i> Visual Playback:</span>
+        <button id="btn-anim-play" class="btn btn-glass btn-sm" disabled><i class="bi bi-play-fill"></i> Play</button>
+        <button id="btn-anim-pause" class="btn btn-glass btn-sm" disabled><i class="bi bi-pause-fill"></i> Pause</button>
+        <button id="btn-anim-step" class="btn btn-glass btn-sm" disabled><i class="bi bi-skip-forward-fill"></i> Step</button>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+            <span class="text-muted small">Speed:</span>
+            <input type="range" id="anim-speed" class="form-range" min="30" max="600" step="20" value="150" style="width: 120px;">
+        </div>
+        <span id="step-counter-badge" class="badge bg-secondary font-mono">Step: 0 / 0</span>
+    </div>
+</div>
+
+<!-- Metrics Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="glass-card p-3 text-center">
+            <div class="text-muted small text-uppercase fw-bold">Comparisons</div>
+            <div class="display-6 fw-bold text-white font-mono" id="metric-sort-comps">0</div>
+            <div class="small text-secondary">Key evaluations</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card p-3 text-center">
+            <div class="text-muted small text-uppercase fw-bold">Swaps / Movements</div>
+            <div class="display-6 fw-bold text-cyan font-mono" id="metric-sort-swaps">0</div>
+            <div class="small text-secondary">Data memory writes</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card p-3 text-center">
+            <div class="text-muted small text-uppercase fw-bold">Execution Time</div>
+            <div class="display-6 fw-bold text-white font-mono" id="metric-sort-time">0.00 <span class="fs-6">ms</span></div>
+            <div class="small text-secondary">High precision wall-clock</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card p-3 text-center">
+            <div class="text-muted small text-uppercase fw-bold">Elements Sorted</div>
+            <div class="display-6 fw-bold text-indigo font-mono" id="metric-sort-items">0</div>
+            <div class="small text-secondary">Active SQLite dataset</div>
+        </div>
+    </div>
+</div>
+
+<!-- Dynamic Bar Chart Visualizer -->
+<div class="glass-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">
+            <i class="bi bi-bar-chart-steps text-cyan me-2"></i> Real-time Sorting Animation Array
+        </h5>
+        <div class="d-flex gap-3 small">
+            <span class="d-flex align-items-center gap-1 text-muted"><span class="badge bg-warning p-1"></span> Comparing</span>
+            <span class="d-flex align-items-center gap-1 text-muted"><span class="badge bg-danger p-1"></span> Swapping / Moving</span>
+            <span class="d-flex align-items-center gap-1 text-muted"><span class="badge bg-success p-1"></span> In Order</span>
+        </div>
+    </div>
+
+    <!-- Active Step Message -->
+    <div id="sort-step-explanation" class="p-2 px-3 rounded mb-3 font-mono small text-info" style="background: rgba(0, 0, 0, 0.4); border-left: 3px solid var(--cyan);">
+        Select algorithm and click <strong>"Execute Sort"</strong> to begin.
+    </div>
+
+    <div class="visualizer-container">
+        <div class="array-bar-container" id="array-bar-container">
+            <!-- Dynamically created bars -->
+        </div>
+    </div>
+</div>
+
+<!-- Before and After Comparison Table -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold mb-3 d-flex align-items-center">
+                <i class="bi bi-clock-history text-secondary me-2"></i> Initial Input Sequence (Pre-sort)
+            </h5>
+            <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Pos</th>
+                            <th>Book ID</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Year</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pre-sort-table-body">
+                        <!-- Loaded dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold mb-3 d-flex align-items-center">
+                <i class="bi bi-check-circle-fill text-success me-2"></i> Final Result Sequence (Post-sort)
+            </h5>
+            <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Pos</th>
+                            <th>Book ID</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Year</th>
+                        </tr>
+                    </thead>
+                    <tbody id="post-sort-table-body">
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">Sorted sequence will be displayed here after execution.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/sorting.js') }}"></script>
+{% endblock %}

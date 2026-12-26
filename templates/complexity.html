@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Algorithm Complexity Analyzer | AlgorBiblio{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4 g-3">
+    <div class="col-md-7">
+        <h2 class="fw-bold mb-1 d-flex align-items-center">
+            <i class="bi bi-cpu text-cyan me-2"></i> Algorithm Complexity Analyzer
+        </h2>
+        <p class="text-secondary mb-0 small">
+            Formal theoretical analysis of asymptotic time complexities (Best, Average, Worst) and auxiliary space requirements in accordance with the DAA syllabus.
+        </p>
+    </div>
+    <div class="col-md-5 text-md-end">
+        <span class="badge bg-secondary font-mono px-3 py-2" style="background: rgba(99,102,241,0.2) !important; border: 1px solid var(--border-accent);">
+            Course Code: NYAI501 • Asymptotic Big-O
+        </span>
+    </div>
+</div>
+
+<!-- Theoretical Matrix Table Card -->
+<div class="glass-card p-4 mb-4">
+    <h5 class="fw-bold mb-3 d-flex align-items-center">
+        <i class="bi bi-table text-cyan me-2"></i> Asymptotic Time & Space Complexity Reference
+    </h5>
+    <div class="table-responsive">
+        <table class="table-custom complexity-table">
+            <thead>
+                <tr>
+                    <th>Algorithm</th>
+                    <th>Paradigm</th>
+                    <th>Best Time</th>
+                    <th>Average Time</th>
+                    <th>Worst Time</th>
+                    <th>Auxiliary Space</th>
+                    <th>Stability</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="fw-bold text-white"><i class="bi bi-search text-info me-2"></i>Linear Search</td>
+                    <td class="text-muted">Brute-force / Sequential</td>
+                    <td><span class="complexity-badge-good">O(1)</span></td>
+                    <td><span class="complexity-badge-fair">O(n)</span></td>
+                    <td><span class="complexity-badge-poor">O(n)</span></td>
+                    <td><span class="complexity-badge-good">O(1)</span></td>
+                    <td class="text-success">N/A</td>
+                </tr>
+                <tr>
+                    <td class="fw-bold text-white"><i class="bi bi-search text-cyan me-2"></i>Binary Search</td>
+                    <td class="text-muted">Divide and Conquer (Pruning)</td>
+                    <td><span class="complexity-badge-good">O(1)</span></td>
+                    <td><span class="complexity-badge-good">O(log n)</span></td>
+                    <td><span class="complexity-badge-good">O(log n)</span></td>
+                    <td><span class="complexity-badge-good">O(1)</span> (Iterative)</td>
+                    <td class="text-success">N/A</td>
+                </tr>
+                <tr>
+                    <td class="fw-bold text-white"><i class="bi bi-arrow-down-up text-warning me-2"></i>Bubble Sort</td>
+                    <td class="text-muted">Exchange / Comparison</td>
+                    <td><span class="complexity-badge-good">O(n)</span> <small class="text-secondary">(optimized)</small></td>
+                    <td><span class="complexity-badge-poor">O(n²)</span></td>
+                    <td><span class="complexity-badge-poor">O(n²)</span></td>
+                    <td><span class="complexity-badge-good">O(1)</span></td>
+                    <td class="text-success">Stable</td>
+                </tr>
+                <tr>
+                    <td class="fw-bold text-white"><i class="bi bi-arrow-down-up text-warning me-2"></i>Selection Sort</td>
+                    <td class="text-muted">Selection / In-place</td>
+                    <td><span class="complexity-badge-poor">O(n²)</span></td>
+                    <td><span class="complexity-badge-poor">O(n²)</span></td>
+                    <td><span class="complexity-badge-poor">O(n²)</span></td>
+                    <td><span class="complexity-badge-good">O(1)</span></td>
+                    <td class="text-danger">Unstable</td>
+                </tr>
+                <tr>
+                    <td class="fw-bold text-white"><i class="bi bi-arrow-down-up text-warning me-2"></i>Insertion Sort</td>
+                    <td class="text-muted">Incremental Insertion</td>
+                    <td><span class="complexity-badge-good">O(n)</span></td>
+                    <td><span class="complexity-badge-poor">O(n²)</span></td>
+                    <td><span class="complexity-badge-poor">O(n²)</span></td>
+                    <td><span class="complexity-badge-good">O(1)</span></td>
+                    <td class="text-success">Stable</td>
+                </tr>
+                <tr>
+                    <td class="fw-bold text-white"><i class="bi bi-arrow-down-up text-primary me-2"></i>Merge Sort</td>
+                    <td class="text-muted">Divide and Conquer</td>
+                    <td><span class="complexity-badge-fair">O(n log n)</span></td>
+                    <td><span class="complexity-badge-fair">O(n log n)</span></td>
+                    <td><span class="complexity-badge-fair">O(n log n)</span></td>
+                    <td><span class="complexity-badge-poor">O(n)</span></td>
+                    <td class="text-success">Stable</td>
+                </tr>
+                <tr>
+                    <td class="fw-bold text-white"><i class="bi bi-arrow-down-up text-primary me-2"></i>Quick Sort</td>
+                    <td class="text-muted">Divide and Conquer (Partition)</td>
+                    <td><span class="complexity-badge-fair">O(n log n)</span></td>
+                    <td><span class="complexity-badge-fair">O(n log n)</span></td>
+                    <td><span class="complexity-badge-poor">O(n²)</span> <small class="text-secondary">(bad pivot)</small></td>
+                    <td><span class="complexity-badge-good">O(log n)</span> (stack)</td>
+                    <td class="text-danger">Unstable</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Deep Dive Explanations -->
+<div class="row g-4">
+    <!-- Prerequisite & Bubble Sort -->
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold text-cyan mb-3">
+                <i class="bi bi-sort-numeric-down me-2"></i> Why Binary Search Requires Sorted Input
+            </h5>
+            <p class="text-secondary small">
+                Binary Search leverages the <strong>Order Axiom</strong>: by testing the midpoint element against the target value, it can authoritatively conclude that the target cannot possibly reside in one half of the sequence.
+            </p>
+            <div class="p-3 rounded mb-3 font-mono small" style="background: rgba(0,0,0,0.3); border-left: 3px solid var(--cyan);">
+                If A[mid] &lt; Target &rArr; Target cannot exist in A[0..mid] (in ascending data).
+            </div>
+            <p class="text-secondary small mb-0">
+                If the input is unsorted, the decision boundary collapses, causing the algorithm to prune away valid elements erroneously, leading to false negatives.
+            </p>
+        </div>
+    </div>
+
+    <!-- Optimized Bubble Sort & Quick Sort -->
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold text-warning mb-3">
+                <i class="bi bi-lightning-charge me-2"></i> Optimized Bubble Sort Early Termination
+            </h5>
+            <p class="text-secondary small">
+                Standard Bubble Sort always executes all \(n(n-1)/2\) comparisons, yielding \(\Theta(n^2)\) runtime regardless of order.
+            </p>
+            <div class="p-3 rounded mb-3 font-mono small" style="background: rgba(0,0,0,0.3); border-left: 3px solid #f59e0b;">
+                Our implementation introduces a boolean flag `swapped`. If a full iteration through the array completes with zero swaps, the dataset is verified sorted, halting execution in \(\mathcal{O}(n)\) time.
+            </div>
+            <p class="text-secondary small mb-0">
+                This elevates Bubble Sort's best-case time from quadratic to purely linear on pre-sorted library inventories.
+            </p>
+        </div>
+    </div>
+
+    <!-- Quick Sort Worst Case -->
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold text-primary-light mb-3">
+                <i class="bi bi-exclamation-diamond me-2"></i> Quick Sort's \(\mathcal{O}(n^2)\) Worst Case
+            </h5>
+            <p class="text-secondary small">
+                Quick Sort relies on balanced partitions. If a naive pivot selection (e.g., always picking the first or last element) is applied to an already sorted or reverse-sorted array, one partition receives \(0\) elements and the other \(n-1\).
+            </p>
+            <div class="p-3 rounded mb-3 font-mono small" style="background: rgba(0,0,0,0.3); border-left: 3px solid var(--primary);">
+                Recurrence: T(n) = T(n - 1) + &Theta;(n) = &Theta;(n&sup2;)
+            </div>
+            <p class="text-secondary small mb-0">
+                To prevent this degradation, our system employs <strong>Median-of-Three</strong> pivot selection (examining the first, middle, and last elements), guaranteeing balanced splits across near-sorted library catalogs.
+            </p>
+        </div>
+    </div>
+
+    <!-- Theoretical vs Empirical -->
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold text-success mb-3">
+                <i class="bi bi-speedometer2 me-2"></i> Theoretical Big-O vs Wall-Clock Runtime
+            </h5>
+            <p class="text-secondary small">
+                Asymptotic complexity Big-O abstracts away hardware architecture, cache locality, interpreter overhead, and constant factors \(c\):
+            </p>
+            <div class="p-3 rounded mb-3 font-mono small" style="background: rgba(0,0,0,0.3); border-left: 3px solid #10b981;">
+                Observed Time = c &times; Operations + OS/Hardware Jitter
+            </div>
+            <p class="text-secondary small mb-0">
+                For instance, Insertion Sort has lower constant factors than Quick Sort for small collections (\(n &lt; 30\)), and wall-clock time fluctuates depending on CPU frequency scaling, background processes, and Python object management.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
